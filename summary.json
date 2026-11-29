@@ -1,5 +1,5 @@
 {
-  "run_date": "2026-11-28",
+  "run_date": "2026-11-29",
   "total": 20,
   "per_home": {
     "Papago Park Condo #1117 ": 11,
@@ -7,10 +7,10 @@
     "Palms of Destin Condo #1807": 1
   },
   "added": [],
-  "changed": [],
-  "cancelled": [
-    "Papago Park Condo #1117 : 2027-01-11 to 2027-01-17, Ashley Vanderwerff"
+  "changed": [
+    "Palms of Destin Condo #1807: 2027-01-14 to 2027-03-10, Mark Zyga (changed: Check-out)"
   ],
+  "cancelled": [],
   "completed": [],
   "warnings": [],
   "reminders": [],
@@ -18,15 +18,7 @@
     {
       "slug": "papago_park",
       "property": "Papago Park Condo #1117 ",
-      "changes": [
-        {
-          "kind": "Cancelled",
-          "guest": "Ashley V. (Owner's guest)",
-          "check_in": "2027-01-11",
-          "check_out": "2027-01-17",
-          "guests": ""
-        }
-      ],
+      "changes": [],
       "upcoming": [
         {
           "guest": "Mark Z. (Owner)",
@@ -154,12 +146,21 @@
     {
       "slug": "destin",
       "property": "Palms of Destin Condo #1807",
-      "changes": [],
+      "changes": [
+        {
+          "kind": "Changed",
+          "guest": "Mark Z. (Owner)",
+          "check_in": "2027-01-14",
+          "check_out": "2027-03-10",
+          "guests": "",
+          "was": "dates were 2027-01-14 to 2027-03-12"
+        }
+      ],
       "upcoming": [
         {
           "guest": "Mark Z. (Owner)",
           "check_in": "2027-01-14",
-          "check_out": "2027-03-12",
+          "check_out": "2027-03-10",
           "guests": ""
         }
       ]
