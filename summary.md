@@ -1,6 +1,6 @@
-# Fairly sync 2026-11-29
+# Fairly sync 2026-11-30
 
-20 upcoming reservations: Papago Park Condo #1117  11, Shoshone #1925 at Big Sky Mountain  8, Palms of Destin Condo #1807 1
+19 upcoming reservations: Papago Park Condo #1117  10, Shoshone #1925 at Big Sky Mountain  8, Palms of Destin Condo #1807 1
 
-## Changed
-- Palms of Destin Condo #1807: 2027-01-14 to 2027-03-10, Mark Zyga (changed: Check-out)
+## Completed
+- Papago Park Condo #1117 : 2026-10-20 to 2026-11-29, Mark Zyga
