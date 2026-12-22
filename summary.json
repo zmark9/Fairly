@@ -1,37 +1,40 @@
 {
-  "run_date": "2026-12-11",
+  "run_date": "2026-12-22",
   "total": 21,
   "per_home": {
-    "Papago Park Condo #1117 ": 10,
-    "Shoshone #1925 at Big Sky Mountain ": 10,
+    "Papago Park Condo #1117 ": 8,
+    "Shoshone #1925 at Big Sky Mountain ": 12,
     "Palms of Destin Condo #1807": 1
   },
-  "added": [],
+  "added": [
+    "Shoshone #1925 at Big Sky Mountain : 2027-01-17 to 2027-01-22, Kenner Schmid",
+    "Shoshone #1925 at Big Sky Mountain : 2027-03-17 to 2027-03-21, Michael miedler"
+  ],
   "changed": [
-    "Papago Park Condo #1117 : 2026-12-18 to 2026-12-22, Mark Buchsbaum (changed: Phone)"
+    "Papago Park Condo #1117 : 2027-01-06 to 2027-01-13, Mark Zyga (changed: Check-out)"
   ],
   "cancelled": [],
-  "completed": [],
+  "completed": [
+    "Papago Park Condo #1117 : 2026-12-07 to 2026-12-12, David Seaman",
+    "Papago Park Condo #1117 : 2026-12-12 to 2026-12-18, Sierra Pecson"
+  ],
   "warnings": [],
   "reminders": [],
   "cleaning": [
     {
       "slug": "papago_park",
       "property": "Papago Park Condo #1117 ",
-      "changes": [],
+      "changes": [
+        {
+          "kind": "Changed",
+          "guest": "Mark Z. (Owner)",
+          "check_in": "2027-01-06",
+          "check_out": "2027-01-13",
+          "guests": "",
+          "was": "dates were 2027-01-06 to 2027-01-11"
+        }
+      ],
       "upcoming": [
-        {
-          "guest": "David S.",
-          "check_in": "2026-12-07",
-          "check_out": "2026-12-12",
-          "guests": "2 adults"
-        },
-        {
-          "guest": "Sierra P.",
-          "check_in": "2026-12-12",
-          "check_out": "2026-12-18",
-          "guests": "4 adults"
-        },
         {
           "guest": "Mark B.",
           "check_in": "2026-12-18",
@@ -53,7 +56,7 @@
         {
           "guest": "Mark Z. (Owner)",
           "check_in": "2027-01-06",
-          "check_out": "2027-01-11",
+          "check_out": "2027-01-13",
           "guests": ""
         },
         {
@@ -85,7 +88,22 @@
     {
       "slug": "big_sky",
       "property": "Shoshone #1925 at Big Sky Mountain ",
-      "changes": [],
+      "changes": [
+        {
+          "kind": "New",
+          "guest": "Kenner S.",
+          "check_in": "2027-01-17",
+          "check_out": "2027-01-22",
+          "guests": "2 adults"
+        },
+        {
+          "kind": "New",
+          "guest": "Michael M.",
+          "check_in": "2027-03-17",
+          "check_out": "2027-03-21",
+          "guests": "2 adults"
+        }
+      ],
       "upcoming": [
         {
           "guest": "Ashton H.",
@@ -98,6 +116,12 @@
           "check_in": "2026-12-28",
           "check_out": "2027-01-02",
           "guests": "4 (2 adults, 2 children)"
+        },
+        {
+          "guest": "Kenner S.",
+          "check_in": "2027-01-17",
+          "check_out": "2027-01-22",
+          "guests": "2 adults"
         },
         {
           "guest": "Kimberly H.",
@@ -140,6 +164,12 @@
           "check_in": "2027-03-13",
           "check_out": "2027-03-17",
           "guests": "4 (2 adults, 2 children)"
+        },
+        {
+          "guest": "Michael M.",
+          "check_in": "2027-03-17",
+          "check_out": "2027-03-21",
+          "guests": "2 adults"
         },
         {
           "guest": "Elaine S.",
