@@ -13,6 +13,7 @@ send our own User-Agent.
 Usage:
     python notify.py --out output                 # send using config.json settings
     python notify.py --out output --dry-run       # print the request, send nothing
+    python notify.py --failure "what went wrong"  # the sync could not run: alert the owner only
     python notify.py --out output --api-url https://localhost:7075/api/email/sendemailform --insecure --force
 
 --insecure skips TLS certificate checks and is only allowed for localhost
@@ -22,6 +23,7 @@ Usage:
 import argparse
 import csv
 import html
+import http.client
 import json
 import re
 import ssl
@@ -170,6 +172,27 @@ def build_cleaning_body(report, run_date):
     return "\n".join(out)
 
 
+def build_failure_email(reason, run_date, unsent=()):
+    """(subject, body) of the owner's alert that the sync, or some of its emails, failed.
+
+    `unsent` is [(label, fields, error)]. Each unsent email is included in full, because the
+    exports have already moved on: the next run won't report the same changes again."""
+    esc = html.escape
+    subject = f"FAILED: Fairly sync {run_date}: " + (
+        f"{len(unsent)} email(s) not sent" if unsent else "no reservation emails sent")
+    out = [f"<h2>Fairly sync problem - {esc(run_date)}</h2>",
+           f'<p style="color:#b00020"><strong>{esc(reason)}</strong></p>']
+    if unsent:
+        out.append("<p>The next run will not repeat these changes. Forward each email below yourself.</p>")
+    else:
+        out.append("<p>New, changed or cancelled stays may be missing from your emails and the cleaners' "
+                   "until this is fixed.</p>")
+    for label, fields, error in unsent:
+        out.append(f"<hr><p><strong>{esc(label)}</strong><br>To: {esc(fields['ToEmail'])}<br>"
+                   f"Subject: {esc(fields['Subject'])}<br>Error: {esc(error)}</p>{fields['EmailBody']}")
+    return subject, "\n".join(out)
+
+
 USER_AGENT = "FairlyReservationSync/1.0"
 
 
@@ -214,11 +237,12 @@ def main(argv=None):
     parser.add_argument("--force", action="store_true",
                         help="send the summary and every cleaning email even if nothing changed")
     parser.add_argument("--note", default="", help="highlighted message at the top (e.g. push failure); forces a send")
+    parser.add_argument("--failure", default="", metavar="REASON",
+                        help="only alert the owner that the sync failed; needs no output folder")
     args = parser.parse_args(argv)
 
     config = json.loads(Path(args.config).read_text(encoding="utf-8-sig"))  # -sig: tolerate a BOM
     cfg = config["email"]
-    summary = json.loads((Path(args.out) / "summary.json").read_text(encoding="utf-8"))
 
     if not cfg.get("enabled", True):
         print("Email disabled in config.json; skipping.")
@@ -229,8 +253,18 @@ def main(argv=None):
     if args.insecure and host not in ("localhost", "127.0.0.1"):
         sys.exit("--insecure is only allowed for localhost.")
 
-    status = 0
     now_local = datetime.now(ZoneInfo(config.get("timezone", "America/Phoenix")))
+    if args.failure:
+        return send_failure(api_url, cfg, args, args.failure, f"{now_local:%Y-%m-%d}")
+
+    summary = json.loads((Path(args.out) / "summary.json").read_text(encoding="utf-8"))
+    unsent = []
+
+    def deliver(fields, attachments, label):
+        error = send(api_url, fields, attachments, args, label)
+        if error:
+            unsent.append((label, fields, error))
+
     manual = is_manual_run(now_local, cfg.get("scheduled_hour"))
     if manual:
         print(f"Manual run ({now_local:%H:%M} local is outside the scheduled hour); sending email.")
@@ -243,7 +277,7 @@ def main(argv=None):
                               build_body(summary, load_remotelock_tables(args.out), cfg.get("exports_url"),
                                          args.note))
         attachments = find_attachments(args.out, cfg) if cfg.get("attach_files") else []
-        status |= send(api_url, fields, attachments, args, "Summary")
+        deliver(fields, attachments, "Summary")
 
     # Cleaning-manager emails. Scheduled run: to the cleaner, only when that home has a new,
     # changed or cancelled stay, and only if cleaning_notify.active. Manual run ("Run now"): always,
@@ -258,8 +292,21 @@ def main(argv=None):
         to, prefix = target
         fields = email_fields(to, prefix + build_cleaning_subject(report, summary["run_date"]),
                               build_cleaning_body(report, summary["run_date"]), cleaning_bcc(to, cfg))
-        status |= send(api_url, fields, [], args, f"Cleaning ({report['property']})")
-    return status
+        deliver(fields, [], f"Cleaning ({report['property']})")
+
+    if unsent:
+        send_failure(api_url, cfg, args, "These emails could not be sent.", summary["run_date"], unsent)
+        return 1   # still a failed run, even if the alert got through
+    return 0
+
+
+def send_failure(url, cfg, args, reason, run_date, unsent=()):
+    """Alert the owner only, never a cleaner. Returns 0 if the alert was sent, else 1."""
+    if not cfg.get("to_email"):
+        print("WARNING: email.to_email is empty in config.json; no failure alert sent.", file=sys.stderr)
+        return 1
+    subject, body = build_failure_email(reason, run_date, unsent)
+    return 1 if send(url, email_fields(cfg, subject, body), [], args, "Failure alert") else 0
 
 
 def cleaning_target(recipient, owner_cfg, manual, has_changes, force=False):
@@ -290,26 +337,30 @@ def cleaning_bcc(to, owner_cfg):
 
 
 def send(url, fields, attachments, args, label):
-    """POST one email (or print it with --dry-run). Returns 0 on success, 1 on failure."""
+    """POST one email (or print it with --dry-run). Returns "" on success, else the error.
+
+    The API answers 200 even when its mail server refuses the email; the body is then `false`."""
     request = multipart_request(url, fields, attachments)
     if args.dry_run:
         print(f"[{label}] POST {url}\nUser-Agent: {request.get_header('User-agent')}")
         print(json.dumps({k: v for k, v in fields.items() if k != "EmailBody"}, indent=2))
         print(f"EmailBody ({len(fields['EmailBody'])} chars) not shown. "
               f"Attachments: {[p.name for p in attachments] or 'none'}\n")
-        return 0
+        return ""
     context = ssl._create_unverified_context() if args.insecure else None
     try:
         with urllib.request.urlopen(request, timeout=30, context=context) as response:
-            print(f"[{label}] Email API responded {response.status}: "
-                  f"{response.read(500).decode('utf-8', 'replace')}")
+            reply = response.read(500).decode("utf-8", "replace").strip()
+            print(f"[{label}] Email API responded {response.status}: {reply}")
+            error = "" if reply.lower() == "true" else f"Email API did not confirm the send (replied {reply!r})"
     except urllib.error.HTTPError as err:
-        print(f"[{label}] Email API error {err.code}: {err.read(500).decode('utf-8', 'replace')}", file=sys.stderr)
-        return 1
-    except urllib.error.URLError as err:
-        print(f"[{label}] Could not reach email API: {err.reason}", file=sys.stderr)
-        return 1
-    return 0
+        error = f"Email API error {err.code}: {err.read(500).decode('utf-8', 'replace')}"
+    except (OSError, http.client.HTTPException) as err:   # URLError, timeouts, dropped connections
+        error = f"Could not reach email API: {getattr(err, 'reason', None) or err!r}"
+    if error:
+        print(f"[{label}] {error}", file=sys.stderr)
+    return error
+
 
 if __name__ == "__main__":
     sys.exit(main())

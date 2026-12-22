@@ -37,6 +37,7 @@ Live and running daily: Fairly fetch, transform, RemoteLock CSV, exports branch,
 - Email: `py notify.py --out output --dry-run`, or against the local server with `--api-url https://localhost:7075/api/email/sendemailform --insecure --force`.
 
 **Gotchas:**
+- **Don't run `run_sync.sh` locally.** It pushes to `exports` and sends real email. Use `sync.py` and `notify.py --dry-run`.
 - **`notify.py` sends real email unless `--dry-run`.** During the `scheduled_hour` a local run counts as scheduled and can email the cleaners; `--force` then emails them even with no changes.
 - **Two change lists in `sync.py`:** `TRACKED_FIELDS` drives the owner's email, `CLEANING_FIELDS` the cleaner's. A guest-count-only change emails the cleaner but not the owner. The RemoteLock PIN is in neither, so a late door code isn't reported as a change.
 - **IDs, not names:** reservations are matched by `Reservation ID` and homes by `Home ID`. Never match on `Property`: the names in `config.json` get renamed (on Nov 24, 2026 a rename made the cleaning reports list every stay as "New"). `slug` must stay stable too: it names the CSV files and links each cleaning report to its recipient.
@@ -49,6 +50,11 @@ Live and running daily: Fairly fetch, transform, RemoteLock CSV, exports branch,
 **Email API notes** (`POST https://messaging.zmark.net/api/email/sendemailform`, test server `https://localhost:7075/api/email/sendemailform`):
 - `[FromForm] EmailToSend`, sent as multipart/form-data: `ToEmail`, `ToName`, `Subject`, `EmailBody` (HTML) and `Attachments`. The files are chosen by `email.attachments` in `config.json` (file names or globs; currently the combined `upcoming_reservations.csv` plus `remotelock_*.csv`).
 - When an email is sent: always on a manual run (**Run now**); on the scheduled run only if something changed or there's a warning. A run counts as manual when it starts outside `email.scheduled_hour` (local time, currently `6` = the 6 AM routine). **If you change the routine's schedule, update `scheduled_hour` too.**
+- **Failure alerts** go to the owner only, with a subject starting `FAILED:`:
+  - An email isn't sent: `notify.py` sends an alert containing the full unsent email, because `exports` has already moved on and the next run won't report those changes again. It exits 1.
+  - `run_sync.sh` fails before the email step: it calls `notify.py --failure "<reason>"`.
+  - Fairly can't be fetched (expired sign-in; this silently stopped all emails Dec 12–21, 2026): `run_sync.sh` never starts, so the **routine's prompt** must call `notify.py --failure`. If the alert itself fails, the prompt falls back to a push notification.
+  - The API returns `200` with the body `false` when its mail server refuses an email. Only `true` counts as sent.
 - Cloud routine network: the environment's network access must allow `messaging.zmark.net`, otherwise you get `Tunnel connection failed: 403`. CORS is irrelevant for server-to-server calls.
 - The application ID is fixed at 1 in the API (`EmailController.SendEmail` in `C:\Source\Active\Message\API-Messaging`; changed from 2 on Nov 21 2026), which also sets the From address (`GetAdminInfo`). Don't send From fields.
 - A `checkUserAgent` filter blocks script User-Agents (`python-urllib`, `python-requests`, `curl/`, `Headless`, ...). `notify.py` sends `FairlyReservationSync/1.0`; keep it that way.

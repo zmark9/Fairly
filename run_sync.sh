@@ -5,8 +5,23 @@
 #   2. python3 sync.py   -> ./output (compares against the previous export)
 #   3. Commit + push the new CSVs to the `exports` branch
 #   4. python3 notify.py -> email the summary
+#
+# If anything fails before step 4, the owner gets a failure alert instead (notify.py --failure).
+# notify.py sends its own alert when an email in step 4 fails.
 set -euo pipefail
 cd "$(dirname "$0")"
+ROOT=$PWD
+
+STEP="preparing the exports branch"
+alert_on_failure() {
+  local code=$?
+  if [ "$code" -ne 0 ] && [ -n "$STEP" ]; then
+    cd "$ROOT"
+    python3 notify.py --failure "The sync stopped while $STEP (exit code $code)." || true
+  fi
+  exit "$code"
+}
+trap alert_on_failure EXIT
 
 EXPORT_BRANCH="${EXPORT_BRANCH:-exports}"
 WT=exports_wt
@@ -23,8 +38,10 @@ else
   (cd "$WT" && git checkout --quiet --orphan "$EXPORT_BRANCH" && git rm -rfq .)
 fi
 
+STEP="processing the reservations (sync.py)"
 python3 sync.py --raw raw --out output --previous "$WT"
 
+STEP="saving the exports"
 rm -f "$WT"/*.csv "$WT"/summary.json "$WT"/summary.md
 cp output/*.csv output/summary.json output/summary.md "$WT"/
 
@@ -46,5 +63,6 @@ else
 fi
 cd ..
 
+STEP=""   # from here on notify.py sends its own alerts
 python3 notify.py --out output --note "$PUSH_NOTE"
 [ -z "$PUSH_NOTE" ]   # exit non-zero if the push failed, so the run still reports it
