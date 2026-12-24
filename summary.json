@@ -1,5 +1,5 @@
 {
-  "run_date": "2026-12-23",
+  "run_date": "2026-12-24",
   "total": 19,
   "per_home": {
     "Papago Park Condo #1117 ": 7,
@@ -8,12 +8,8 @@
   },
   "added": [],
   "changed": [],
-  "cancelled": [
-    "Shoshone #1925 at Big Sky Mountain : 2026-12-22 to 2026-12-26, Ashton Harrell"
-  ],
-  "completed": [
-    "Papago Park Condo #1117 : 2026-12-18 to 2026-12-22, Mark Buchsbaum"
-  ],
+  "cancelled": [],
+  "completed": [],
   "warnings": [],
   "reminders": [],
   "cleaning": [
@@ -69,15 +65,7 @@
     {
       "slug": "big_sky",
       "property": "Shoshone #1925 at Big Sky Mountain ",
-      "changes": [
-        {
-          "kind": "Cancelled",
-          "guest": "Ashton H.",
-          "check_in": "2026-12-22",
-          "check_out": "2026-12-26",
-          "guests": "3 (2 adults, 1 child)"
-        }
-      ],
+      "changes": [],
       "upcoming": [
         {
           "guest": "Pamela R.",
@@ -168,5 +156,5 @@
     "remotelock_big_sky.csv",
     "upcoming_reservations_destin.csv"
   ],
-  "has_changes": true
+  "has_changes": false
 }
