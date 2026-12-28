@@ -1,5 +1,5 @@
 {
-  "run_date": "2026-12-27",
+  "run_date": "2026-12-28",
   "total": 19,
   "per_home": {
     "Papago Park Condo #1117 ": 7,
@@ -11,17 +11,7 @@
   "cancelled": [],
   "completed": [],
   "warnings": [],
-  "reminders": [
-    {
-      "type": "Arrival tomorrow: parking and gate code",
-      "property": "Shoshone #1925 at Big Sky Mountain ",
-      "guest": "Pamela Roxas",
-      "check_in": "2026-12-28",
-      "check_out": "2027-01-02",
-      "message": "Hi Pamela, looking forward to hosting you at Shoshone #1925 at Big Sky Mountain  starting Mon Dec 28!\n\nParking: please use the Huntley-Shoshone parking lot (directions are in your check-in message). The parking gate code for your arrival is #3015.\n\nSafe travels!",
-      "thread_link": "https://app.fairly.com/messages?id=phm4vf-qpR6h8jpJUNGRx&threadId=%222660117736%22"
-    }
-  ],
+  "reminders": [],
   "cleaning": [
     {
       "slug": "papago_park",
