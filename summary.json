@@ -1,15 +1,19 @@
 {
-  "run_date": "2026-12-31",
+  "run_date": "2027-01-01",
   "total": 21,
   "per_home": {
-    "Papago Park Condo #1117 ": 8,
-    "Shoshone #1925 at Big Sky Mountain ": 12,
+    "Papago Park Condo #1117 ": 7,
+    "Shoshone #1925 at Big Sky Mountain ": 13,
     "Palms of Destin Condo #1807": 1
   },
-  "added": [],
+  "added": [
+    "Shoshone #1925 at Big Sky Mountain : 2027-01-26 to 2027-01-30, Vaughan Tom"
+  ],
   "changed": [],
   "cancelled": [],
-  "completed": [],
+  "completed": [
+    "Papago Park Condo #1117 : 2026-12-25 to 2026-12-31, Kevin Smith"
+  ],
   "warnings": [],
   "reminders": [],
   "cleaning": [
@@ -18,12 +22,6 @@
       "property": "Papago Park Condo #1117 ",
       "changes": [],
       "upcoming": [
-        {
-          "guest": "Kevin S.",
-          "check_in": "2026-12-25",
-          "check_out": "2026-12-31",
-          "guests": "3 adults"
-        },
         {
           "guest": "Maxwell M.",
           "check_in": "2026-12-31",
@@ -71,7 +69,15 @@
     {
       "slug": "big_sky",
       "property": "Shoshone #1925 at Big Sky Mountain ",
-      "changes": [],
+      "changes": [
+        {
+          "kind": "New",
+          "guest": "Vaughan T.",
+          "check_in": "2027-01-26",
+          "check_out": "2027-01-30",
+          "guests": "4 adults"
+        }
+      ],
       "upcoming": [
         {
           "guest": "Pamela R.",
@@ -84,6 +90,12 @@
           "check_in": "2027-01-17",
           "check_out": "2027-01-22",
           "guests": "2 adults"
+        },
+        {
+          "guest": "Vaughan T.",
+          "check_in": "2027-01-26",
+          "check_out": "2027-01-30",
+          "guests": "4 adults"
         },
         {
           "guest": "Jamey N.",
@@ -168,5 +180,5 @@
     "remotelock_big_sky.csv",
     "upcoming_reservations_destin.csv"
   ],
-  "has_changes": false
+  "has_changes": true
 }
